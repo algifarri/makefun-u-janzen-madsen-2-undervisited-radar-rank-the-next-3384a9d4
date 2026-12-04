@@ -21,6 +21,10 @@ The pick policy adapts to the kind of week, read off the median log-slope of the
 
 Against the kit's official checker on the 13 public examples: **9 of 13 pass** (68 of 100 dev points) — the brief's example scores 1.000, all three no-breakout weeks score 1.000 with an empty list, and the viral weeks score 0.63 / 0.79 / 0.81. Leave-one-case-out cross-validation over the 12 practice snapshots gives mean DCG 0.60 with 8 of 12 at or above the 0.4 bar. Runtime is about 0.2 seconds for all 13 cases (2-second cap per case); two runs write byte-identical outputs.
 
+## Build
+
+This entry was built in a recorded agent session: write the forecaster, grade it with the kit's local checker, then revise against the measured misses. The recorded revision pass rewrote the forecaster around a per-game trend fitted once and reused for both the weekly baseline and the per-game features, and a follow-up polish extracted the weekly baseline loop into the `week_baseline` helper without changing any math, weights, thresholds, or ordering. Dev score after the polish is unchanged at 68/100 on the 13 public examples, and the runtime stays at about 0.2 seconds for all 13 cases.
+
 ## Layout
 
 - `main.py` — the forecaster; reads every `<id>.in` in `MAKEFUN_INPUT_DIR` (default `/input`), writes `<id>.out` in `MAKEFUN_OUTPUT_DIR` (default `/output`)

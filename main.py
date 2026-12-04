@@ -280,6 +280,29 @@ def policy_for(median_slope: float) -> tuple[int, float]:
     return MAX_RANKED, 0.20
 
 
+def week_baseline(eligible: list[dict[str, Any]]) -> tuple[Week, list[Trend]]:
+    """Snapshot baselines plus each eligible game's fitted trend.
+
+    Fits each game's log-linear trend once and takes the median slope
+    and median fitted level over the established games (7 or more
+    non-zero days) as the week's baseline.
+    """
+    trends = []
+    slopes = []
+    levels = []
+    for game in eligible:
+        trend = fit_trend(game.get("daily_visits") or [])
+        trends.append(trend)
+        if trend.count >= 7:
+            slopes.append(trend.slope)
+            levels.append(math.log(trend.level + 1.0))
+    week = Week(
+        slope=statistics.median(slopes) if slopes else 0.0,
+        level=statistics.median(levels) if levels else 0.0,
+    )
+    return week, trends
+
+
 def shortlist(snapshot: dict[str, Any]) -> list[str]:
     """Ranked shortlist of eligible game ids for one snapshot."""
     games = snapshot.get("games") or []
@@ -300,19 +323,7 @@ def shortlist(snapshot: dict[str, Any]) -> list[str]:
     if not eligible:
         return []
 
-    trends = []
-    slopes = []
-    levels = []
-    for game in eligible:
-        trend = fit_trend(game.get("daily_visits") or [])
-        trends.append(trend)
-        if trend.count >= 7:
-            slopes.append(trend.slope)
-            levels.append(math.log(trend.level + 1.0))
-    week = Week(
-        slope=statistics.median(slopes) if slopes else 0.0,
-        level=statistics.median(levels) if levels else 0.0,
-    )
+    week, trends = week_baseline(eligible)
 
     ranked = []
     for game, trend in zip(eligible, trends):
